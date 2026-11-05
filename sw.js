@@ -1,5 +1,5 @@
 // Keeps Mampfi playable offline: everything is cached on first start.
-const CACHE = "mampfi-v1";
+const CACHE = "mampfi-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

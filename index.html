@@ -50,7 +50,7 @@ button{font:inherit;border:none;cursor:pointer;color:var(--ink);}
 
 <div class="overlay show" id="menu"><div class="card">
   <h1>Mampfi</h1>
-  <p>Wische über die Seile und füttere Mampfi mit dem Bonbon!<br>Blasen tippst du an, damit sie platzen.</p>
+  <p>Wische über die Seile und füttere Mampfi mit dem Bonbon!<br>Blasen tippst du an, damit sie platzen.<br>Neu: Zauberhüte, Spinnen und Trampoline!</p>
   <div class="grid" id="levelGrid"></div>
   <div class="total" id="total"></div>
 </div></div>
@@ -159,6 +159,36 @@ const LEVELS = [
   {candy:[204, 243], ropes:[[49, 107, 231], [323, 129, 180]], spikes:[[221, 350, 383]], monster:[130, 610], stars:[[156, 303], [71, 339], [108, 432]]},
   {candy:[212, 225], ropes:[[63, 113, 201], [342, 93, 187], [201, 40, 197]], spikes:[], monster:[175, 610], stars:[[169, 285], [77, 316], [130, 394]]},
   {candy:[231, 291], ropes:[[231, 123, 168, 83, 209]], spikes:[[143, 244, 483]], monster:[75, 610], stars:[[160, 301], [116, 392], [93, 482]]},
+  {candy:[204, 258], ropes:[[137, 69, 223], [284, 101, 187]], hats:[[289, 319, 96, 142]], monster:[115, 610], stars:[[104, 199], [111, 295], [117, 405]]},
+  {candy:[166, 222], ropes:[[100, 100, 163], [276, 133, 170]], hats:[[107, 289, 279, 297]], monster:[315, 610], stars:[[64, 259], [285, 350], [292, 448]]},
+  {candy:[166, 206], ropes:[[138, 82, 155], [333, 140, 186]], hats:[[99, 275, 257, 187]], monster:[180, 610], stars:[[83, 227], [240, 234], [220, 329]]},
+  {candy:[221, 197], ropes:[[131, 93, 164], [303, 115, 134]], hats:[[327, 259, 72, 158]], monster:[115, 610], stars:[[277, 245], [93, 205], [110, 307]]},
+  {candy:[169, 218], ropes:[[112, 130, 109], [341, 97, 228]], hats:[[339, 326, 62, 338]], monster:[150, 610], stars:[[227, 259], [88, 384], [111, 487]]},
+  {candy:[189, 244], ropes:[[99, 126, 159], [339, 120, 196]], hats:[[93, 311, 271, 224]], monster:[315, 610], stars:[[50, 279], [288, 276], [302, 367]]},
+  {candy:[186, 220], ropes:[[114, 68, 192], [358, 73, 253]], hats:[[349, 332, 108, 144]], monster:[210, 610], stars:[[246, 257], [159, 299], [174, 407]]},
+  {candy:[240, 214], ropes:[[104, 64, 221], [330, 123, 154]], hats:[[315, 276, 96, 170]], monster:[165, 610], stars:[[120, 221], [140, 327], [153, 436]]},
+  {candy:[161, 191], ropes:[[88, 110, 116], [350, 84, 238]], hats:[[327, 327, 80, 178]], monster:[215, 610], stars:[[215, 237], [274, 310], [172, 327]]},
+  {candy:[167, 185], ropes:[[73, 85, 153], [346, 115, 221]], hats:[[317, 338, 98, 154]], monster:[210, 610], stars:[[206, 249], [267, 320], [171, 348]]},
+  {candy:[207, 242], ropes:[[43, 125, 221], [349, 96, 221], [204, 50, 206]], spiders:[[2, 16]], spikes:[], monster:[225, 610], stars:[[214, 317], [224, 410], [232, 517]]},
+  {candy:[220, 231], ropes:[[55, 103, 211], [333, 121, 168], [197, 75, 178]], spiders:[[2, 52]], spikes:[[88, 205, 529]], monster:[245, 610], stars:[[214, 302], [227, 404], [235, 511]]},
+  {candy:[191, 232], ropes:[[66, 75, 216], [341, 140, 189], [181, 66, 186]], spiders:[[2, 20]], spikes:[], monster:[165, 610], stars:[[196, 308], [188, 399], [181, 505]]},
+  {candy:[184, 224], ropes:[[75, 114, 173], [334, 86, 210], [206, 59, 185]], spiders:[[1, 49]], spikes:[], monster:[185, 610], stars:[[240, 275], [328, 298], [233, 375]]},
+  {candy:[170, 212], ropes:[[116, 100, 146], [304, 87, 184]], spiders:[[0, 39]], spikes:[], monster:[240, 610], stars:[[107, 246], [187, 299], [219, 387]]},
+  {candy:[234, 205], ropes:[[140, 132, 137], [332, 117, 152]], spiders:[[0, 19]], spikes:[], monster:[280, 610], stars:[[186, 261], [92, 261], [231, 353]]},
+  {candy:[220, 214], ropes:[[77, 97, 196], [300, 70, 167], [219, 70, 152]], spiders:[[1, 19]], spikes:[], monster:[145, 610], stars:[[290, 238], [211, 299], [176, 393]]},
+  {candy:[220, 221], ropes:[[129, 137, 125], [326, 125, 154]], spiders:[[0, 16]], spikes:[[85, 171, 572]], monster:[260, 610], stars:[[158, 259], [67, 246], [215, 337]]},
+  {candy:[209, 204], ropes:[[60, 124, 170], [332, 107, 160], [197, 56, 160]], spiders:[[2, 55]], spikes:[[150, 241, 545]], monster:[90, 610], stars:[[146, 245], [115, 333], [94, 429]]},
+  {candy:[230, 183], ropes:[[135, 83, 164], [274, 114, 87]], spiders:[[0, 34]], spikes:[[133, 270, 519]], monster:[80, 610], stars:[[180, 243], [87, 241], [90, 341]]},
+  {candy:[169, 255], ropes:[[135, 77, 194], [308, 142, 200]], tramps:[[298, 337, 368, 394]], monster:[230, 610], stars:[[238, 297], [246, 396], [238, 489]]},
+  {candy:[240, 249], ropes:[[69, 68, 257], [299, 97, 185]], tramps:[[15, 338, 96, 378]], monster:[320, 610], stars:[[169, 271], [93, 322], [230, 348]]},
+  {candy:[166, 224], ropes:[[44, 137, 153], [297, 81, 202]], tramps:[[10, 306, 96, 334]], monster:[220, 610], stars:[[110, 276], [155, 371], [178, 476]]},
+  {candy:[195, 227], ropes:[[91, 97, 186], [336, 149, 170]], tramps:[[99, 294, 177, 340]], monster:[110, 610], stars:[[120, 260], [93, 356], [113, 457]]},
+  {candy:[175, 220], ropes:[[61, 68, 193], [312, 80, 215]], tramps:[[262, 351, 332, 294]], monster:[315, 610], stars:[[227, 279], [314, 249], [354, 335]]},
+  {candy:[219, 228], ropes:[[57, 102, 227], [317, 90, 172]], tramps:[[36, 335, 112, 384]], monster:[290, 610], stars:[[166, 289], [58, 303], [228, 371]]},
+  {candy:[201, 234], ropes:[[97, 88, 203], [332, 105, 196]], tramps:[[30, 350, 105, 301]], monster:[130, 610], stars:[[151, 285], [127, 373], [123, 471]]},
+  {candy:[216, 216], ropes:[[65, 78, 227], [360, 71, 225]], hats:[[320, 294, 144, 145]], tramps:[[103, 275, 185, 311]], monster:[315, 610], stars:[[267, 277], [125, 194], [236, 364]]},
+  {candy:[225, 190], ropes:[[114, 68, 190], [300, 65, 175]], hats:[[100, 252, 308, 218]], tramps:[[273, 416, 343, 360]], monster:[65, 610], stars:[[174, 244], [279, 266], [257, 370]]},
+  {candy:[224, 180], ropes:[[78, 107, 180], [280, 129, 76]], hats:[[105, 284, 292, 348]], tramps:[[257, 512, 327, 455]], monster:[70, 610], stars:[[178, 251], [52, 283], [264, 391]]},
 ];
 
 // ---------- Save ----------
@@ -187,9 +217,12 @@ const sndLose = () => beep(300, .5, "sawtooth", .07, 80);
 const sndPop = () => beep(500, .12, "sine", .2, 1500);
 const sndBubble = () => beep(300, .3, "sine", .15, 700);
 const sndHook = () => beep(400, .15, "square", .06, 800);
+const sndBoing = () => beep(180, .25, "sine", .2, 420);
+const sndHat = () => beep(900, .3, "sine", .15, 300);
 
 // ---------- Physics (Verlet) ----------
 const G = 0.32, BUBBLE_G = -0.18, SEG = 11;
+let hats, spiders, tramps, usedHat = 0, usedTramp = 0;
 let pts, cons, ropes, candy, stars, monster, bubbles, spikes, hooks, puffers, levelIdx, got, state, stateT, trail, chew, parts, tick = 0;
 
 function P(x, y, inv){ return { x, y, px:x, py:y, inv }; }
@@ -222,6 +255,10 @@ function loadLevel(i){
   spikes = L.spikes || [];
   hooks = (L.hooks || []).map(([x,y,r]) => ({ x, y, r, used:false }));
   puffers = (L.puffers || []).map(([x,y,a]) => ({ x, y, a:a * Math.PI / 180, kick:0 }));
+  hats = (L.hats || []).map(([x1,y1,x2,y2]) => ({ a:{x:x1,y:y1}, b:{x:x2,y:y2} }));
+  spiders = (L.spiders || []).map(([ri, delay]) => ({ rope:ropes[ri], s:0, delay, mode:"wait", x:0, y:0, vy:0 }));
+  tramps = L.tramps || [];
+  candy.hatCool = 0; usedHat = 0; usedTramp = 0;
   monster = { x:L.monster[0], y:L.monster[1], open:0, blink:0, jump:0, sad:0 };
   got = 0; state = "play"; stateT = 0; trail = []; chew = 0;
   updateInfo();
@@ -255,6 +292,28 @@ function step(){
       c.b.x -= dx * diff * c.b.inv; c.b.y -= dy * diff * c.b.inv;
     }
   }
+  for (const [x1, y1, x2, y2] of tramps) bounce(x1, y1, x2, y2);
+}
+
+// trampoline: push the candy out and fling it back with a little extra speed
+function bounce(x1, y1, x2, y2){
+  const ex = x2 - x1, ey = y2 - y1, len2 = ex * ex + ey * ey;
+  const t = Math.max(0, Math.min(1, ((candy.x - x1) * ex + (candy.y - y1) * ey) / len2));
+  const qx = x1 + ex * t, qy = y1 + ey * t;
+  let nx = candy.x - qx, ny = candy.y - qy, d = Math.hypot(nx, ny);
+  const R = candy.r + 6;
+  if (d >= R) return;
+  if (d < 0.01){ nx = -ey; ny = ex; d = Math.hypot(nx, ny); }
+  nx /= d; ny /= d;
+  const vx = candy.x - candy.px, vy = candy.y - candy.py, vn = vx * nx + vy * ny;
+  candy.x = qx + nx * R; candy.y = qy + ny * R;
+  if (vn < 0){
+    const out = Math.max(-vn * 1.05, 7);
+    const tx = vx - vn * nx, ty = vy - vn * ny;
+    candy.px = candy.x - (tx + nx * out); candy.py = candy.y - (ty + ny * out);
+    usedTramp++;
+    sndBoing();
+  } else { candy.px = candy.x - vx; candy.py = candy.y - vy; }
 }
 
 // ---------- Effects ----------
@@ -365,7 +424,32 @@ function update(){
         h.used = true; sndHook(); addRope(h.x, h.y, Math.hypot(candy.x - h.x, candy.y - h.y));
       }
     }
-    for (const [x1, x2, y] of spikes){
+    if (candy.hatCool > 0) candy.hatCool--;
+    const tied = cons.some(c => c.alive && c.b === candy);
+    for (const h of hats){
+      for (const [from, to] of [[h.a, h.b], [h.b, h.a]]){
+        if (candy.hatCool > 0 || tied || Math.hypot(candy.x - from.x, candy.y - from.y) > 26) continue;
+        const vx = candy.x - candy.px, vy = candy.y - candy.py;
+        burst(candy.x, candy.y, ["#c77dff", "#ffffff"], 10, 2);
+        candy.x = to.x; candy.y = to.y; candy.px = to.x - vx; candy.py = to.y - vy;
+        candy.hatCool = 30; usedHat++; sndHat();
+        burst(to.x, to.y, ["#c77dff", "#ffd23f"], 12, 3);
+      }
+    }
+    for (const sp of spiders){
+      if (sp.mode === "wait" && stateT > sp.delay) sp.mode = "walk";
+      if (sp.mode === "walk"){
+        if (sp.rope.cut){ sp.mode = "fall"; continue; }
+        sp.s += 0.09;
+        const L = sp.rope.links;
+        if (sp.s >= L.length){
+          sp.mode = "won"; burst(candy.x, candy.y, ["#5a5a5a", "#ff3b6b"], 14, 3);
+          candy.x = candy.px = -999; lose(); break;
+        }
+      }
+      if (sp.mode === "fall"){ sp.vy += 0.4; sp.y += sp.vy; }
+    }
+    if (state === "play") for (const [x1, x2, y] of spikes){
       if (candy.x > x1 - 14 && candy.x < x2 + 14 && Math.abs(candy.y - y) < 24){
         burst(candy.x, candy.y, ["#ff3b6b", "#ff6fa5", "#fff"], 18, 3);
         candy.x = candy.px = -999; lose(); break;
@@ -414,6 +498,9 @@ const SKIES = [
   ["#ffb88c", "#ffe3b3"],            // Sonnenuntergang
   ["#6a85d6", "#b59ce6", "#f4c3dc"], // Abendhimmel
   ["#7fd1c7", "#c9f0ff"],            // Eiswelt
+  ["#9d7fe0", "#e6d5ff"],            // Zauberhüte
+  ["#5f8f6a", "#c8e6b8"],            // Spinnenwald
+  ["#ff9fb2", "#fff0c9"],            // Trampolinpark
 ];
 let skyCache = null, skyKey = "";
 function drawSky(world){
@@ -488,6 +575,50 @@ function drawPuffer(pf){
   ctx.restore();
 }
 
+function spiderPos(sp){
+  if (sp.mode === "fall") return;
+  const L = sp.rope.links, i = Math.min(L.length - 1, Math.floor(sp.s)), f = sp.s - i;
+  sp.x = L[i].a.x + (L[i].b.x - L[i].a.x) * f; sp.y = L[i].a.y + (L[i].b.y - L[i].a.y) * f;
+}
+function drawSpider(sp){
+  spiderPos(sp);
+  if (sp.mode === "won" || sp.y > H + 60) return;
+  ctx.save(); ctx.translate(sp.x, sp.y);
+  const wig = Math.sin(tick / 4) * 3;
+  ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = 2.5;
+  for (const sx of [-1, 1]) for (let k = 0; k < 4; k++){
+    const a = -0.9 + k * 0.6;
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(sx * 12, -6 + k * 5, sx * (17 + (k % 2 ? wig : -wig)), Math.sin(a) * 12 + 4);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#3a3a3a"; ctx.beginPath(); ctx.ellipse(0, 0, 10, 12, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-4, -4, 3.5, 0, 7); ctx.arc(4, -4, 3.5, 0, 7); ctx.fill();
+  ctx.fillStyle = "#c1121f"; ctx.beginPath(); ctx.arc(-4, -3, 1.8, 0, 7); ctx.arc(4, -3, 1.8, 0, 7); ctx.fill();
+  ctx.restore();
+}
+const HAT_COLS = ["#7b2cbf", "#1d6fbf", "#c2185b"];
+function drawHat(x, y, col){
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(3, 26, 30, 7, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = col; ctx.fillRect(-20, -10, 40, 34);
+  ctx.fillStyle = "#ffd23f"; ctx.fillRect(-20, 12, 40, 6);
+  ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, 24, 30, 7, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#1a1030"; ctx.beginPath(); ctx.ellipse(0, -10, 20, 7, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.8)";
+  for (let k = 0; k < 3; k++){ const a = tick / 20 + k * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * 26, -14 + Math.sin(a) * 8, 2, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function drawTramp(x1, y1, x2, y2){
+  const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1);
+  ctx.save(); ctx.translate(x1, y1); ctx.rotate(ang);
+  ctx.strokeStyle = "#8d99ae"; ctx.lineWidth = 3;
+  for (const px of [6, len - 6]){ ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, 14); ctx.stroke(); }
+  ctx.fillStyle = "#e63946"; ctx.fillRect(-4, -5, len + 8, 10);
+  ctx.fillStyle = "#ffd23f"; for (let x = 6; x < len; x += 16) ctx.fillRect(x, -5, 7, 10);
+  ctx.restore();
+}
+
 function drawPin(x, y){
   ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.beginPath(); ctx.arc(x + 2, y + 3, 12, 0, 7); ctx.fill();
   const g = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, 12);
@@ -534,6 +665,8 @@ function draw(){
   }
 
   for (const pf of puffers) drawPuffer(pf);
+  for (const t of tramps) drawTramp(...t);
+  hats.forEach((h, i) => { drawHat(h.a.x, h.a.y, HAT_COLS[i % 3]); drawHat(h.b.x, h.b.y, HAT_COLS[i % 3]); });
 
   // free bubbles
   for (const b of bubbles){
@@ -546,6 +679,7 @@ function draw(){
   // ropes + anchors
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   for (const r of ropes) drawRopeSmooth(r);
+  for (const sp of spiders) drawSpider(sp);
   for (const r of ropes) if (!hooks.some(h => h.x === r.chain[0].x && h.y === r.chain[0].y)) drawPin(r.chain[0].x, r.chain[0].y);
 
   // candy
@@ -654,7 +788,7 @@ function drawMonster(){
 
 // ---------- Menus ----------
 const $ = id => document.getElementById(id);
-const WORLD_NAMES = ["Sonnenwiese", "Abendrot", "Dämmerland", "Minzwiese", "Strand", "Sonnenuntergang", "Abendhimmel", "Eiswelt"];
+const WORLD_NAMES = ["Sonnenwiese", "Abendrot", "Dämmerland", "Minzwiese", "Strand", "Sonnenuntergang", "Abendhimmel", "Eiswelt", "Zauberhüte", "Spinnenwald", "Trampolinpark"];
 function buildMenu(){
   const grid = $("levelGrid"); grid.innerHTML = "";
   let total = 0;
