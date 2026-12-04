@@ -1,5 +1,5 @@
 // Keeps Wimmelbuch playable offline: everything is cached on first start.
-const CACHE = "wimmelbuch-v3";
+const CACHE = "wimmelbuch-v4";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

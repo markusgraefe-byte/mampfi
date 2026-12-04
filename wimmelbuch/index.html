@@ -39,6 +39,8 @@ h1,h2,button,.ck{font-family:"Fredoka","Chalkboard SE",system-ui,sans-serif;}
 .stats{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:10px;color:#8a7357;}
 #page{font-style:italic;}
 button{font-weight:600;border:0;border-radius:14px;padding:11px 16px;font-size:19px;color:#fff;background:var(--accent);box-shadow:0 4px 0 #8e3a26;cursor:pointer;width:100%;}
+button:disabled{opacity:.35;}
+.nav{display:flex;gap:8px;} #prev{width:56px;flex:none;}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #8e3a26;}
 #list h2{margin:2px 0 8px;font-size:clamp(20px,2.4vw,30px);color:var(--red);font-weight:600;}
 #items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
@@ -82,7 +84,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #8e3a26;}
   <div class="orn">✿ ❦ ✿</div>
   <p id="text"></p>
   <div class="foot"><div class="stats"><span id="page"></span><span id="stars"></span></div>
-  <button id="next">Umblättern ➜</button></div>
+  <div class="nav"><button id="prev">◀</button><button id="next">Umblättern ➜</button></div></div>
 </aside>
 <main id="scene" class="grain">
   <div id="cam"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
@@ -92,7 +94,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #8e3a26;}
 <div id="win"><div class="grain"><h2>Super! ⭐</h2><p id="wintext">Du hast alles gefunden!</p><button id="winnext">Umblättern ➜</button></div></div>
 <script>
 // ---------- kleine Helfer ----------
-const rr=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rr(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+let rnd=Math.random;const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const rr=(a,b)=>a+rnd()*(b-a), ri=(a,b)=>Math.floor(rr(a,b+1)), pick=a=>a[Math.floor(rnd()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const K='#3b2a1a',S=` stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"${S}/>`;
@@ -202,11 +205,11 @@ def('roboter','Roboter','m',{v:[['grau',GRAU],['blau',BLAU],['rot',ROT]],ts:.9},
 // ---------- Füllfiguren und Deko (nicht zu suchen) ----------
 const SKINS=['#f6c9a0','#e8b088','#c68a5c','#8d5a3b','#f3d6bd'],HAIR=['#7a4a24','#2e2018','#d9a23a','#b5532e','#4a3020','#e8d08a'];
 const FCOL=['#ff9fd0','#7dd3c8','#f0a35e','#b49ae0','#ffffff'],PANTS=['#6b4f3a','#3a3f55','#8a8a8a','#c96a4a','#5b7b4a'];
-def('kind','Kind','n',{nt:1,ts:.85},()=>{const sk=pick(SKINS),hr=pick(HAIR),sh=pick(FCOL),pa=pick(PANTS),g=Math.random()<.5,up=Math.random()<.4;
+def('kind','Kind','n',{nt:1,ts:.85},()=>{const sk=pick(SKINS),hr=pick(HAIR),sh=pick(FCOL),pa=pick(PANTS),g=rnd()<.5,up=rnd()<.4;
   return R(-11,-40,9,40,pa,3)+R(2,-40,9,40,pa,3)+L(up?'M-13 -72 L-24 -98':'M-13 -72 L-22 -48',sk,6)+L('M13 -72 L22 -48',sk,6)+R(-15,-78,30,42,sh,9)+(g?C(-17,-98,7,hr)+C(17,-98,7,hr):'')+C(0,-94,15,sk)+P('M-15 -96 Q0 -120 15 -96 Q0 -106 -15 -96 Z',hr)+D(-5,-94,2)+D(5,-94,2)+smile(0,-87);});
 def('frau','Frau','f',{nt:1,ts:1.05},()=>{const sk=pick(SKINS),hr=pick(HAIR),dr=pick(['#2fa39a','#e86f9a','#f08c3c','#d98c5f']);
   return L('M-6 -34 L-6 -2',sk,5)+L('M6 -34 L6 -2',sk,5)+P('M-15 -110 Q-22 -84 -18 -74 L18 -74 Q22 -84 15 -110 Z',hr)+L('M-12 -88 L-22 -60',sk,5)+L('M12 -88 L20 -62',sk,5)+P('M-11 -96 L11 -96 L26 -32 L-26 -32 Z',dr)+R(16,-66,16,13,'#8a5a32',3)+C(0,-110,14,sk)+P('M-14 -112 Q0 -132 14 -112 Q0 -120 -14 -112 Z',hr)+D(-5,-110,2)+D(5,-110,2)+smile(0,-103);});
-def('mann','Mann','m',{nt:1,ts:1.05},()=>{const sk=pick(SKINS),hr=pick(HAIR),sh=pick(['#e9e4d4','#d9a05b','#9cc48a','#c97b7b']),pa=pick(PANTS),cap=Math.random()<.4;
+def('mann','Mann','m',{nt:1,ts:1.05},()=>{const sk=pick(SKINS),hr=pick(HAIR),sh=pick(['#e9e4d4','#d9a05b','#9cc48a','#c97b7b']),pa=pick(PANTS),cap=rnd()<.4;
   return R(-12,-48,11,48,pa,3)+R(1,-48,11,48,pa,3)+L('M-16 -92 L-26 -56',sh,8)+L('M16 -92 L26 -56',sh,8)+R(-17,-98,34,54,sh,9)+C(0,-114,15,sk)+(cap?P('M-16 -116 Q0 -136 16 -116 Z','#e5483b')+R(-24,-118,14,5,'#e5483b',2):P('M-15 -116 Q0 -134 15 -116 Q0 -124 -15 -116 Z',hr))+D(-5,-114,2)+D(5,-114,2)+smile(0,-107);});
 def('busch','Busch','m',{nt:1,ts:1},()=>{const f=pick(['#ff8fb1','#fff','#ffe14d','none']);let s=C(-26,-20,20,'#4f9d3f')+C(24,-20,22,'#4f9d3f')+C(0,-34,27,'#5cb04a')+`<ellipse cx="-6" cy="-44" rx="12" ry="7" fill="#7cc95f"/>`;
   if(f!='none')for(let i=0;i<5;i++)s+=D(rr(-34,34),rr(-48,-12),3.5,f);return s;});
@@ -253,7 +256,7 @@ const THEMES=[
  types:['auto','bus','fahrrad','ampel','taube','hund','katze','junge','maedchen','opa','ballon','vogel','eis','ball','roboter'],
  bg(W,H,hy){let s=sky(W,H)+clouds(W),x=-20;const cols=['#f6a6a6','#f7d77a','#9fd3f0','#b9e3a1','#d8b4f0','#f5c08a'];
   while(x<W){const w=rr(110,170),h=rr(170,290),c=pick(cols);s+=R(x,hy+20-h,w,h,c,3);
-   if(Math.random()<.5)s+=P(`M${x-6} ${hy+20-h} L${x+w/2} ${hy-h-30} L${x+w+6} ${hy+20-h} Z`,'#c0634a');
+   if(rnd()<.5)s+=P(`M${x-6} ${hy+20-h} L${x+w/2} ${hy-h-30} L${x+w+6} ${hy+20-h} Z`,'#c0634a');
    for(let wy=hy+40-h;wy<hy-30;wy+=46)for(let wx=x+14;wx<x+w-30;wx+=36)s+=R(wx,wy,22,28,'#fff8d8',2);x+=w;}
   s+=`<rect y="${hy+20}" width="${W}" height="${H-hy}" fill="url(#gP)"/>`;
   for(let y=hy+60;y<H;y+=50)s+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#d2c5b0" stroke-width="2"/>`;
@@ -317,10 +320,18 @@ function zone(th,z,W,H){const hy=th.hy*H;
   if(z=='sp')return th.space?[60,W-60,H*th.space[0],H*th.space[1]]:null;
   const y0=th.water?H*.59:hy+H*.035;return [30,W-30,y0,H*.985];}
 
+// Seiten merken: jede Seite ist ein Startwert für den Zufall, so kann man zurückblättern
+let pages=Array.isArray(st.pages)?st.pages:[],cur=pages.length-1,pg=null;
+function goPage(i){if(i<0)return;
+  if(i>=pages.length){const prev=pages[pages.length-1],ids=THEMES.map((t,k)=>k).filter(k=>!prev||k!==prev.th);
+    pages.push({seed:Math.floor(Math.random()*2**31),th:ids[Math.floor(Math.random()*ids.length)],W:Math.round(1000*Math.min(1.9,Math.max(.85,scene.clientWidth/scene.clientHeight))),f:[]});
+    if(pages.length>60)pages.shift();i=pages.length-1;}
+  cur=i;pg=pages[i];st.pages=pages;rnd=seeded(pg.seed);try{newPage();}finally{rnd=Math.random;}
+  pg.f.forEach(k=>{const o=targets[k];if(o)markFound(o);});done=targets.every(t=>t.found);save();}
 function newPage(){
   done=false;$('win').classList.remove('on');setCam(1,0,0);
-  const th=pick(THEMES.filter(t=>t!==lastTheme));lastTheme=th;
-  const H=1000,W=Math.round(H*Math.min(1.9,Math.max(.85,scene.clientWidth/scene.clientHeight)));
+  const th=THEMES[pg.th];lastTheme=th;
+  const H=1000,W=pg.W;
   scene.style.background=th.sky;
   objs=[];
   const place=(t,v,force)=>{const ty=T[t];const zs=ty.z.map(z=>[z,zone(th,z,W,H)]).filter(a=>a[1]);if(!zs.length)return null;
@@ -330,7 +341,7 @@ function newPage(){
       let md=1e9;for(const o of objs)md=Math.min(md,Math.hypot(o.x-x,o.cy-cy)-(o.r+r)*.7);
       if(!best||md>best.md)best={md,x,y,sc,r,cy,z};if(md>0)break;}
     if(!best||(best.md<0&&!force))return null;
-    const o={z:best.z,t,v,x:best.x,y:best.y,sc:best.sc,r:best.r,cy:best.cy,flip:Math.random()<.5};objs.push(o);return o;};
+    const o={z:best.z,t,v,x:best.x,y:best.y,sc:best.sc,r:best.r,cy:best.cy,flip:rnd()<.5};objs.push(o);return o;};
   // Suchdinge: verschiedene Arten, jede Kombination nur einmal im Bild
   const nT=6;targets=shuffle(th.types.slice()).slice(0,nT).map(t=>place(t,ri(0,T[t].v.length-1),true)).filter(Boolean);
   const keys=new Set(targets.map(o=>o.t+o.v));
@@ -342,7 +353,7 @@ function newPage(){
       for(let x=x0+rr(0,40*s0);x<x1;x+=rr(58,88)*s0*dens){const yy=Math.min(y1,y+rr(-14,14)*s0),t=pick(pool),ty=T[t],v=ri(0,ty.v.length-1);
         if(keys.has(t+v))continue;const sc=(z=='g'?sc0(yy):rr(.55,.8))*ty.ts;
         if(targets.some(o=>Math.abs(o.x-x)<o.r*1.1+25*sc&&yy>o.y-6&&yy-o.y<o.r*2.2))continue;
-        objs.push({z,t,v,x,y:yy,sc,r:40*sc,cy:yy-45*sc,flip:Math.random()<.5});}
+        objs.push({z,t,v,x,y:yy,sc,r:40*sc,cy:yy-45*sc,flip:rnd()<.5});}
       y+=rr(50,70)*s0*dens;}};
   ['s','w','sp','g'].forEach(fillZone);
   objs.sort((a,b)=>a.y-b.y);
@@ -363,20 +374,21 @@ function newPage(){
     li.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg"><g>${T[o.t].draw(T[o.t].v[o.v][1])}</g></svg><span>${cap(nom(o))}</span><b class="ck">✓</b>`;ul.appendChild(li);
     const ic=li.querySelector('svg'),bb=ic.firstChild.getBBox(),m=Math.max(bb.width,bb.height)/2+6,cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
     ic.setAttribute('viewBox',`${cx-m} ${cy-m} ${2*m} ${2*m}`);});
-  st.page++;save();stats();
+  stats();
 }
-function stats(){$('page').textContent='– Seite '+st.page+' –';$('stars').textContent='⭐ '+st.stars;}
+function stats(){$('page').textContent='– Seite '+(cur+1)+' –';$('prev').disabled=cur<=0;$('stars').textContent='⭐ '+st.stars;}
 
 // ---------- Tippen ----------
+function markFound(o){o.found=true;o.li.classList.add('done');o.g.querySelector('.hint')?.remove();
+  const b=o.bb,c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','ring');
+  c.setAttribute('cx',b.x+b.width/2);c.setAttribute('cy',b.y+b.height/2);c.setAttribute('r',Math.max(b.width,b.height)/2+8);o.g.appendChild(c);}
 function tap(x,y){if(done)return;
   const hit=new Set();for(const el of document.elementsFromPoint(x,y)){const g=el.closest&&el.closest('g.o');if(g)hit.add(objs[+g.dataset.i]);}
   const o=targets.find(t=>hit.has(t)&&!t.found);
   if(!o){const m=document.createElement('div');m.className='miss';m.style.left=x+'px';m.style.top=y+'px';document.body.appendChild(m);setTimeout(()=>m.remove(),450);return;}
-  o.found=true;o.li.classList.add('done');o.g.querySelector('.hint')?.remove();
-  const b=o.bb,c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','ring');
-  c.setAttribute('cx',b.x+b.width/2);c.setAttribute('cy',b.y+b.height/2);c.setAttribute('r',Math.max(b.width,b.height)/2+8);o.g.appendChild(c);
+  markFound(o);pg.f.push(targets.indexOf(o));save();
   burst(x,y,['⭐','✨','🌟']);sound([660,880,1100]);
-  if(targets.every(t=>t.found)){done=true;st.stars++;save();stats();
+  if(targets.every(t=>t.found)){done=true;if(!pg.won){pg.won=1;st.stars++;}save();stats();
     setTimeout(()=>{$('wintext').textContent=pick(['Du hast alles gefunden!','Was für Adleraugen!','Klasse gesucht!','Wow, alles entdeckt!']);
       $('win').classList.add('on');burst(innerWidth/2,innerHeight/2,['🎉','⭐','🎈','✨','🌟'],18);sound([523,659,784,1047]);},700);}
 }
@@ -412,11 +424,11 @@ $('zout').onclick=()=>zoomAt(1/1.5,scene.clientWidth/2,scene.clientHeight/2);
 $('tip').onclick=()=>{const o=targets.find(t=>!t.found);if(!o||o.g.querySelector('.hint'))return;setCam(1,0,0);
   const b=o.bb,c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','hint');
   c.setAttribute('cx',b.x+b.width/2);c.setAttribute('cy',b.y+b.height/2);c.setAttribute('r',Math.max(b.width,b.height)/2+14);o.g.appendChild(c);setTimeout(()=>c.remove(),2600);};
-$('next').onclick=$('winnext').onclick=newPage;
+$('next').onclick=$('winnext').onclick=()=>goPage(cur+1);$('prev').onclick=()=>goPage(cur-1);
 addEventListener('resize',()=>setCam(cs,cx,cy));
 
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!location.hostname.endsWith("claude.ai")){navigator.serviceWorker.register("sw.js").catch(()=>{});}
-requestAnimationFrame(newPage);
+requestAnimationFrame(()=>goPage(Math.max(0,cur)));
 </script>
 </body>
 </html>
