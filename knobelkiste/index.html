@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Knobelkiste">
+<meta name="theme-color" content="#fdf1dc">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Knobelkiste</title>
+<meta name="claude:search" content="Eine Rätsel-App für Kinder mit drei Welten: Sudoku in 4×4, 6×6 oder 9×9 mit Tipps, Schüttelwörter mit Buchstabenkacheln und Bilder-Kreuzworträtsel mit Emoji-Hinweisen. Bunte, freundliche Oberfläche fürs iPad mit eigener Bildschirmtastatur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf1dc;--card:#fffaf0;--ink:#3b2c4a;--soft:#8a7a95;--line:#e8d9bf;
+  --sud:#5b6ee1;--sud2:#e4e8ff;--sch:#f08a24;--sch2:#ffe9d2;--kre:#2fa36b;--kre2:#dcf5e8;--bad:#e0464e;--c:var(--sud);--c2:var(--sud2);}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka","Chalkboard SE","Avenir Next",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background-image:radial-gradient(circle at 12% 18%,#ffe2b8 0 70px,transparent 71px),radial-gradient(circle at 88% 82%,#e2e6ff 0 110px,transparent 111px),radial-gradient(circle at 92% 12%,#d8f3e4 0 60px,transparent 61px);}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;}
+.screen{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:none;flex-direction:column;}
+.screen.on{display:flex;}
+
+/* ---------- Start ---------- */
+#home{align-items:center;justify-content:center;gap:3.5vh;padding:20px;}
+#home h1{margin:0;font-size:clamp(44px,7vw,84px);font-weight:700;letter-spacing:1px;line-height:1;text-align:center;}
+#home h1 span{display:inline-block;animation:hop 2.6s ease-in-out infinite;}
+#home h1 span:nth-child(odd){color:var(--sud);} #home h1 span:nth-child(3n){color:var(--sch);} #home h1 span:nth-child(4n){color:var(--kre);}
+@keyframes hop{0%,80%,100%{transform:none}88%{transform:translateY(-10px) rotate(-4deg)}}
+#home .sub{color:var(--soft);font-size:clamp(16px,2vw,22px);margin-top:-1.5vh;}
+#cards{display:flex;gap:clamp(14px,2.5vw,30px);flex-wrap:wrap;justify-content:center;}
+.wcard{width:clamp(200px,27vw,300px);aspect-ratio:3/3.6;border-radius:28px;background:var(--card);padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  box-shadow:0 6px 0 var(--cc),0 14px 28px rgba(80,50,30,.18);border:3px solid var(--cc);transition:transform .15s;}
+.wcard:active{transform:translateY(4px) scale(.98);box-shadow:0 2px 0 var(--cc),0 8px 18px rgba(80,50,30,.18);}
+.wcard .ico{width:100%;flex:1;display:flex;align-items:center;justify-content:center;}
+.wcard .ico>div{border-radius:20px;background:var(--cc2);padding:12px;}
+.wcard b{font-size:clamp(22px,2.6vw,30px);font-weight:600;color:var(--cc);}
+.wcard small{font-size:15px;color:var(--soft);text-align:center;line-height:1.25;min-height:2.5em;}
+.wcard .done{font-size:14px;font-weight:500;background:var(--cc2);color:var(--cc);border-radius:20px;padding:3px 12px;margin-top:6px;}
+.mini{display:grid;gap:3px;}
+.mini i{font-style:normal;width:30px;height:30px;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;color:var(--cc);}
+.mini i.x{background:transparent;}
+
+/* ---------- Einstellungen ---------- */
+#setup{position:fixed;inset:0;background:rgba(59,44,74,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:20px;}
+#setup.on{display:flex;}
+#setup .box{background:var(--card);border-radius:28px;padding:26px 30px;width:min(520px,100%);box-shadow:0 20px 50px rgba(0,0,0,.3);animation:pop .25s ease-out;}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#setup h2{margin:0 0 14px;font-size:32px;color:var(--c);font-weight:600;}
+.opt{margin:14px 0;}
+.opt label{display:block;font-size:17px;color:var(--soft);margin-bottom:6px;}
+.chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chips button{flex:1;min-width:90px;padding:12px 10px;border-radius:16px;background:#f3ead9;font-size:19px;font-weight:500;}
+.chips button.on{background:var(--c);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);}
+.row{display:flex;gap:12px;margin-top:22px;}
+.big{flex:1;padding:16px;border-radius:18px;font-size:22px;font-weight:600;background:var(--c);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);}
+.big.alt{background:#f0e6d4;color:var(--ink);flex:.6;}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2);}
+
+/* ---------- Spiel ---------- */
+#play{padding:10px 14px 12px;}
+#bar{display:flex;align-items:center;gap:10px;height:58px;flex:none;}
+#bar h2{margin:0;flex:1;font-size:clamp(20px,2.6vw,28px);font-weight:600;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb{height:50px;min-width:50px;padding:0 14px;border-radius:16px;background:var(--card);font-size:19px;font-weight:500;box-shadow:0 3px 0 var(--line);display:flex;align-items:center;justify-content:center;gap:6px;}
+.tb:active{transform:translateY(2px);box-shadow:none;}
+.tb.on{background:var(--c);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2);}
+.tb .n{background:var(--c2);color:var(--c);border-radius:10px;padding:0 7px;font-size:15px;}
+#stage{flex:1;min-height:0;position:relative;display:flex;}
+#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%) translateY(-20px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:18px;font-size:20px;opacity:0;transition:.25s;pointer-events:none;z-index:40;white-space:nowrap;}
+#toast.on{opacity:1;transform:translateX(-50%);}
+
+/* Sudoku */
+.sud{flex:1;display:flex;align-items:center;justify-content:center;gap:4vmin;}
+.sgrid{display:grid;background:var(--ink);border:4px solid var(--ink);border-radius:14px;gap:1px;overflow:hidden;flex:none;}
+.sc{background:#fff;display:flex;align-items:center;justify-content:center;font-weight:500;color:var(--sud);position:relative;}
+.sc.g{color:var(--ink);font-weight:600;}
+.sc.h{color:#9aa6f0;}
+.sc.br{margin-right:3px;} .sc.bb{margin-bottom:3px;}
+.sc.area{background:#f1f3ff;} .sc.same{background:#d5dbff;} .sc.sel{background:#ffe07a;}
+.sc.bad{color:var(--bad);background:#ffe3e3;} .sc.sel.bad{background:#ffc9c9;}
+.sc.pop{animation:cellpop .35s;}
+@keyframes cellpop{50%{transform:scale(1.25)}}
+.notes{position:absolute;inset:3%;display:grid;font-size:.3em;color:#8a7a95;font-weight:500;}
+.notes span{display:flex;align-items:center;justify-content:center;}
+.pad{display:grid;gap:10px;flex:none;}
+.pad button{border-radius:18px;background:var(--card);font-size:30px;font-weight:600;color:var(--sud);box-shadow:0 4px 0 var(--line);aspect-ratio:1;}
+.pad button:active{transform:translateY(3px);box-shadow:none;}
+.pad button.full{opacity:.3;}
+.pad button.fn{font-size:24px;color:var(--ink);}
+.pad button.fn.on{background:var(--sud);color:#fff;}
+
+/* Schüttelwörter */
+.sch{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 0;}
+.dots{display:flex;gap:10px;}
+.dots i{width:18px;height:18px;border-radius:50%;background:var(--line);}
+.dots i.ok{background:var(--sch);} .dots i.now{background:#fff;border:4px solid var(--sch);}
+.picbox{width:clamp(130px,24vh,220px);aspect-ratio:1;border-radius:32px;background:var(--card);display:flex;align-items:center;justify-content:center;
+  font-size:clamp(80px,15vh,140px);box-shadow:0 6px 0 var(--line);transition:transform .2s;}
+.picbox.q{font-size:clamp(50px,9vh,80px);color:var(--line);font-weight:700;}
+.slots,.tiles{display:flex;gap:var(--g);justify-content:center;flex-wrap:nowrap;}
+.slot,.tile{width:var(--t);height:calc(var(--t)*1.1);border-radius:calc(var(--t)*.22);display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.6);font-weight:600;}
+.slot{background:#fff;border:3px dashed #e6c9a6;color:var(--ink);}
+.slot.f{border:3px solid var(--sch);}
+.slot.lock{background:var(--sch2);border-color:var(--sch2);color:var(--sch);}
+.slots.win .slot{background:var(--kre);border-color:var(--kre);color:#fff;animation:cellpop .4s;}
+.slots.shake{animation:shake .45s;}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.tile{background:var(--sch);color:#fff;box-shadow:0 5px 0 #c96b12;transition:transform .12s;}
+.tile:active{transform:translateY(4px);box-shadow:0 1px 0 #c96b12;}
+.tile.used{visibility:hidden;}
+.tile.in{animation:drop .35s backwards;}
+@keyframes drop{from{transform:translateY(-30px) rotate(-12deg);opacity:0}}
+
+/* Kreuzworträtsel */
+.kre{flex:1;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto;gap:12px 18px;min-height:0;min-width:0;}
+.kwrap{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;}
+.kgrid{display:grid;position:relative;}
+.kc{position:relative;background:#fff;border:2px solid var(--ink);margin:-1px;display:flex;align-items:center;justify-content:center;font-weight:600;text-transform:uppercase;}
+.kc.x{background:transparent;border-color:transparent;}
+.kc.w{background:#e3f6ec;} .kc.sel{background:#ffe07a;}
+.kc.bad{color:var(--bad);} .kc.h{color:var(--kre);}
+.kc sup{position:absolute;left:3px;top:1px;font-size:max(9px,.26em);font-weight:500;color:var(--soft);line-height:1;}
+.kc.solved{background:#f4fbf7;color:var(--kre);}
+.clues{grid-column:2;grid-row:1/3;overflow:auto;width:clamp(180px,22vw,260px);background:var(--card);border-radius:22px;padding:12px 14px;box-shadow:0 4px 0 var(--line);}
+.clues h3{margin:4px 0 6px;font-size:18px;font-weight:500;color:var(--soft);}
+.clue{display:flex;align-items:center;gap:8px;width:100%;padding:3px 8px;border-radius:14px;background:transparent;margin-bottom:2px;}
+.clue .nr{font-size:16px;font-weight:600;color:var(--soft);min-width:22px;text-align:right;}
+.clue .em{font-size:36px;line-height:1.2;}
+.clue .ln{font-size:13px;color:var(--soft);margin-left:auto;}
+.clue.sel{background:#ffe07a;}
+.clue.done{opacity:.45;} .clue.done .ln::after{content:" ✓";color:var(--kre);font-size:16px;}
+.kbot{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.cur{display:flex;align-items:center;gap:12px;font-size:20px;color:var(--soft);height:48px;}
+.cur .em{font-size:42px;}
+.kb{display:flex;flex-direction:column;gap:7px;width:min(100%,820px);}
+.kb div{display:flex;gap:6px;justify-content:center;}
+.kb button{flex:1;max-width:66px;height:clamp(42px,6.2vh,58px);border-radius:12px;background:var(--card);font-size:clamp(18px,2.3vw,24px);font-weight:600;box-shadow:0 3px 0 var(--line);}
+.kb button:active{transform:translateY(2px);box-shadow:none;background:var(--kre2);}
+.kb button.wide{max-width:110px;flex:1.6;}
+
+@media (orientation:portrait){
+  .sud{flex-direction:column;}
+  .kre{grid-template-columns:1fr;grid-template-rows:1fr auto auto;}
+  .clues{grid-column:1;grid-row:2;width:auto;max-height:22vh;display:flex;gap:16px;padding:8px 12px;}
+  .clues>div{flex:1;}
+  .clues .list{display:flex;flex-wrap:wrap;}
+  .clue{width:auto;}
+  .kbot{grid-row:3;}
+}
+
+/* Gewonnen */
+#win{position:fixed;inset:0;background:rgba(59,44,74,.5);display:none;align-items:center;justify-content:center;z-index:30;padding:20px;}
+#win.on{display:flex;}
+#win .box{background:var(--card);border-radius:30px;padding:30px 36px;text-align:center;width:min(460px,100%);animation:pop .3s ease-out;}
+#win h2{margin:0;font-size:44px;color:var(--c);font-weight:700;}
+#win .stars{font-size:54px;margin:10px 0;letter-spacing:6px;}
+#win .stars i{font-style:normal;display:inline-block;animation:pop .4s backwards;}
+#win p{font-size:19px;color:var(--soft);margin:6px 0 0;}
+.confetti{position:fixed;top:-60px;font-size:34px;z-index:35;pointer-events:none;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <h1 id="logo"></h1>
+  <div class="sub">Such dir ein Rätsel aus!</div>
+  <div id="cards"></div>
+</section>
+
+<section id="play" class="screen">
+  <div id="bar">
+    <button class="tb" id="homeBtn" aria-label="Zum Menü">🏠</button>
+    <h2 id="title"></h2>
+    <span id="tools" style="display:flex;gap:10px"></span>
+    <button class="tb" id="newBtn">🔄 Neu</button>
+  </div>
+  <div id="stage"></div>
+</section>
+
+<div id="setup"><div class="box"><h2 id="sTitle"></h2><div id="sOpts"></div>
+  <div class="row"><button class="big alt" id="sBack">Zurück</button><button class="big" id="sGo">Los geht's!</button></div></div></div>
+<div id="win"><div class="box"><h2 id="wTitle">Geschafft!</h2><div class="stars" id="wStars"></div><p id="wText"></p>
+  <div class="row"><button class="big alt" id="wHome">🏠 Menü</button><button class="big" id="wAgain">Noch eins!</button></div></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem("knobel-" + k)); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("knobel-" + k, JSON.stringify(v)); } catch (e) {} }
+};
+let toastT;
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 1800); }
+function confetti(n = 26) {
+  const set = ["🎉", "⭐", "🌟", "🎈", "✨", "💜", "🧡", "💚"];
+  for (let i = 0; i < n; i++) {
+    const c = el("div", "confetti", set[i % set.length]);
+    c.style.left = Math.random() * 100 + "vw"; c.style.animationDuration = 1.8 + Math.random() * 1.6 + "s"; c.style.animationDelay = Math.random() * .6 + "s";
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ---------- Wörter mit Bildern ---------- */
+const WORDS = ("HUND🐕 KATZE🐈 MAUS🐁 HASE🐇 FUCHS🦊 BÄR🐻 LÖWE🦁 TIGER🐅 KUH🐄 SCHWEIN🐖 FROSCH🐸 AFFE🐒 HUHN🐔 PINGUIN🐧 VOGEL🐦 ENTE🦆 EULE🦉 PFERD🐎 " +
+  "EINHORN🦄 BIENE🐝 RAUPE🐛 SCHNECKE🐌 FISCH🐟 WAL🐋 DELFIN🐬 HAI🦈 SCHLANGE🐍 ELEFANT🐘 GIRAFFE🦒 ZEBRA🦓 KAMEL🐫 IGEL🦔 PANDA🐼 KOALA🐨 SCHAF🐑 " +
+  "ZIEGE🐐 DRACHE🐉 SPINNE🕷️ AMEISE🐜 SCHMETTERLING🦋 KROKODIL🐊 PAPAGEI🦜 KÄNGURU🦘 FLAMINGO🦩 FAULTIER🦥 BIBER🦫 MUSCHEL🐚 WURM🪱 HUMMER🦞 " +
+  "APFEL🍎 BIRNE🍐 BANANE🍌 KIRSCHE🍒 ERDBEERE🍓 TRAUBE🍇 ZITRONE🍋 MELONE🍉 ANANAS🍍 KAROTTE🥕 MAIS🌽 PILZ🍄 BROT🍞 KÄSE🧀 EI🥚 PIZZA🍕 KEKS🍪 " +
+  "EIS🍦 MILCH🥛 HONIG🍯 BREZEL🥨 TOMATE🍅 GURKE🥒 KARTOFFEL🥔 POPCORN🍿 POMMES🍟 BURGER🍔 BONBON🍬 LOLLI🍭 DONUT🍩 KOKOSNUSS🥥 BROKKOLI🥦 ZWIEBEL🧅 NUDELN🍝 " +
+  "BALL⚽ BUCH📖 STIFT✏️ SCHERE✂️ UHR⌚ HAUS🏠 AUTO🚗 BUS🚌 ZUG🚆 SCHIFF🚢 BOOT⛵ RAKETE🚀 FLUGZEUG✈️ FAHRRAD🚲 ROLLER🛴 TRAKTOR🚜 HUBSCHRAUBER🚁 " +
+  "FEUERWEHR🚒 SCHLÜSSEL🔑 BRILLE👓 HUT🎩 KRONE👑 RING💍 GLOCKE🔔 KERZE🕯️ BRIEF✉️ GESCHENK🎁 BALLON🎈 DRACHEN🪁 TEDDY🧸 HAMMER🔨 SCHIRM☂️ SOCKE🧦 " +
+  "SCHUH👟 HOSE👖 KLEID👗 TROMMEL🥁 GITARRE🎸 GEIGE🎻 MOND🌙 SONNE☀️ STERN⭐ WOLKE☁️ BLITZ⚡ REGENBOGEN🌈 SCHNEEMANN⛄ BAUM🌳 TANNE🌲 PALME🌴 BLUME🌼 ROSE🌹 " +
+  "SONNENBLUME🌻 KLEEBLATT🍀 KAKTUS🌵 HERZ❤️ FEUER🔥 BERG⛰️ VULKAN🌋 INSEL🏝️ ZELT⛺ HAND✋ AUGE👁️ NASE👃 OHR👂 MUND👄 ZAHN🦷 ANKER⚓ MAGNET🧲 KOFFER🧳 " +
+  "TELEFON☎️ PINSEL🖌️ ROBOTER🤖 GESPENST👻 KÜRBIS🎃 BESEN🧹 SEIFE🧼 LÖFFEL🥄 KORB🧺 LEITER🪜 PAKET📦 FAHNE🚩 KAMERA📷 WÜRFEL🎲 PUZZLE🧩 RUCKSACK🎒 " +
+  "HANDSCHUH🧤 SCHAL🧣 STIEFEL👢 PFLASTER🩹 ZAHNBÜRSTE🪥 SÄGE🪚 SPIEGEL🪞 TÜR🚪 BETT🛏️ STUHL🪑 SOFA🛋️ DUSCHE🚿 BADEWANNE🛁 EIMER🪣 POKAL🏆 MEDAILLE🏅 " +
+  "UFO🛸 PLANET🪐 DIAMANT💎 ZAUBERSTAB🪄 RIESENRAD🎡 KARUSSELL🎠 ACHTERBAHN🎢 SCHLITTEN🛷 LUPE🔍 MASKE🤿 TASCHENLAMPE🔦 LAPTOP💻 BATTERIE🔋 FALLSCHIRM🪂 KRAKE🐙")
+  .split(" ").map(s => { const m = s.match(/^([A-ZÄÖÜ]+)(.+)$/); return { w: m[1], e: m[2], n: [...m[1]].length }; });
+
+/* ---------- Welten ---------- */
+const WORLDS = {
+  sudoku: { name: "Sudoku", sub: "Zahlen so verteilen, dass keine doppelt ist", cc: "var(--sud)", cc2: "var(--sud2)",
+    mini: [[1, "", 3], ["", 2, ""], [3, "", 1]],
+    opts: [{ k: "size", l: "Größe", o: [[4, "4 × 4"], [6, "6 × 6"], [9, "9 × 9"]] },
+           { k: "diff", l: "Schwierigkeit", o: [[0, "Leicht"], [1, "Mittel"], [2, "Schwer"]] },
+           { k: "tips", l: "Tipps und Fehler zeigen", o: [[1, "An"], [0, "Aus"]] }],
+    def: { size: 6, diff: 0, tips: 1 } },
+  schuettel: { name: "Schüttelwörter", sub: "Die Buchstaben sind durcheinander geraten", cc: "var(--sch)", cc2: "var(--sch2)",
+    mini: [["N", "", "U"], ["", "H", ""], ["D", "", ""]],
+    opts: [{ k: "len", l: "Wortlänge", o: [[0, "Kurz"], [1, "Mittel"], [2, "Lang"]] },
+           { k: "pic", l: "Bild zeigen", o: [[1, "Immer"], [0, "Nur als Tipp"]] }],
+    def: { len: 0, pic: 1 } },
+  kreuz: { name: "Bilderrätsel", sub: "Kreuzworträtsel mit Bildern", cc: "var(--kre)", cc2: "var(--kre2)",
+    mini: [["", "Z", ""], ["Z", "U", "G"], ["", "G", ""]],
+    opts: [{ k: "size", l: "Größe", o: [[0, "Klein"], [1, "Mittel"], [2, "Groß"]] },
+           { k: "tips", l: "Tipps und Fehler zeigen", o: [[1, "An"], [0, "Aus"]] }],
+    def: { size: 0, tips: 1 } }
+};
+const stats = store.get("stats", {});
+let cur = null, curOpts = null, game = null;
+
+function setColor(id) { const w = WORLDS[id]; document.documentElement.style.setProperty("--c", w.cc); document.documentElement.style.setProperty("--c2", w.cc2); }
+
+function buildHome() {
+  $("#logo").innerHTML = [..."Knobelkiste"].map(c => `<span style="animation-delay:${Math.random() * 2}s">${c}</span>`).join("");
+  const box = $("#cards"); box.innerHTML = "";
+  for (const id in WORLDS) {
+    const w = WORLDS[id];
+    const c = el("button", "wcard");
+    c.style.setProperty("--cc", w.cc); c.style.setProperty("--cc2", w.cc2);
+    const mini = `<div class="mini" style="grid-template-columns:repeat(3,30px)">${w.mini.flat().map(v => `<i class="${v === "" && id === "kreuz" ? "x" : ""}">${v}</i>`).join("")}</div>`;
+    c.innerHTML = `<div class="ico"><div>${mini}</div></div><b>${w.name}</b><small>${w.sub}</small><span class="done">✔ ${stats[id] || 0} gelöst</span>`;
+    c.onclick = () => openSetup(id);
+    box.appendChild(c);
+  }
+}
+
+function openSetup(id) {
+  cur = id; setColor(id);
+  const w = WORLDS[id], o = Object.assign({}, w.def, store.get("opt-" + id, {}));
+  $("#sTitle").textContent = w.name;
+  const box = $("#sOpts"); box.innerHTML = "";
+  for (const op of w.opts) {
+    const d = el("div", "opt", `<label>${op.l}</label>`), ch = el("div", "chips");
+    for (const [v, t] of op.o) {
+      const b = el("button", o[op.k] === v ? "on" : "", t);
+      b.onclick = () => { o[op.k] = v; [...ch.children].forEach(x => x.classList.toggle("on", x === b)); };
+      ch.appendChild(b);
+    }
+    d.appendChild(ch); box.appendChild(d);
+  }
+  $("#sGo").onclick = () => { store.set("opt-" + id, o); $("#setup").classList.remove("on"); startGame(id, o); };
+  $("#setup").classList.add("on");
+}
+$("#sBack").onclick = () => $("#setup").classList.remove("on");
+
+function startGame(id, o) {
+  cur = id; curOpts = o; setColor(id);
+  $("#home").classList.remove("on"); $("#play").classList.add("on"); $("#win").classList.remove("on");
+  $("#title").textContent = WORLDS[id].name;
+  $("#tools").innerHTML = ""; $("#stage").innerHTML = "";
+  game = GAMES[id]; game.start(o);
+}
+function goHome() { game = null; $("#play").classList.remove("on"); $("#win").classList.remove("on"); $("#home").classList.add("on"); buildHome(); }
+$("#homeBtn").onclick = goHome; $("#wHome").onclick = goHome;
+$("#newBtn").onclick = () => openSetup(cur);
+$("#wAgain").onclick = () => startGame(cur, curOpts);
+
+function win(text, helps) {
+  stats[cur] = (stats[cur] || 0) + 1; store.set("stats", stats);
+  const n = helps === 0 ? 3 : helps <= 2 ? 2 : 1;
+  $("#wTitle").textContent = ["Super!", "Toll gemacht!", "Geschafft!", "Klasse!", "Spitze!"][Math.random() * 5 | 0];
+  $("#wStars").innerHTML = [0, 1, 2].map(i => `<i style="animation-delay:${.2 + i * .2}s">${i < n ? "⭐" : "☆"}</i>`).join("");
+  $("#wText").textContent = text;
+  confetti();
+  setTimeout(() => $("#win").classList.add("on"), 500);
+}
+function tool(html, fn) { const b = el("button", "tb", html); b.onclick = fn; $("#tools").appendChild(b); return b; }
+
+/* ================= SUDOKU ================= */
+const Sudoku = {
+  boxes(n) { return n === 4 ? [2, 2] : n === 6 ? [2, 3] : [3, 3]; },
+  ok(g, n, br, bc, i, v) {
+    const r = i / n | 0, c = i % n;
+    for (let k = 0; k < n; k++) if (g[r * n + k] === v || g[k * n + c] === v) return false;
+    const r0 = r - r % br, c0 = c - c % bc;
+    for (let a = 0; a < br; a++) for (let b = 0; b < bc; b++) if (g[(r0 + a) * n + c0 + b] === v) return false;
+    return true;
+  },
+  fill(g, n, br, bc, i = 0) {
+    if (i === n * n) return true;
+    for (const v of shuffle([...Array(n)].map((_, k) => k + 1)))
+      if (this.ok(g, n, br, bc, i, v)) { g[i] = v; if (this.fill(g, n, br, bc, i + 1)) return true; g[i] = 0; }
+    return false;
+  },
+  count(g, n, br, bc, limit) {
+    let best = -1, cand = null;
+    for (let i = 0; i < n * n; i++) if (!g[i]) {
+      const cs = []; for (let v = 1; v <= n; v++) if (this.ok(g, n, br, bc, i, v)) cs.push(v);
+      if (!cs.length) return 0;
+      if (!cand || cs.length < cand.length) { best = i; cand = cs; if (cs.length === 1) break; }
+    }
+    if (best < 0) return 1;
+    let total = 0;
+    for (const v of cand) { g[best] = v; total += this.count(g, n, br, bc, limit - total); if (total >= limit) break; }
+    g[best] = 0; return total;
+  },
+  start(o) {
+    const n = o.size, [br, bc] = this.boxes(n);
+    const sol = Array(n * n).fill(0); this.fill(sol, n, br, bc);
+    const puz = sol.slice();
+    const frac = { 4: [.45, .56, .66], 6: [.45, .56, .63], 9: [.46, .56, .64] }[n][o.diff];
+    const target = Math.round(n * n * frac); let removed = 0;
+    for (const i of shuffle([...Array(n * n).keys()])) {
+      if (removed >= target) break;
+      const t = puz[i]; puz[i] = 0;
+      if (this.count(puz.slice(), n, br, bc, 2) !== 1) puz[i] = t; else removed++;
+    }
+    this.s = { n, br, bc, sol, val: puz, given: puz.map(v => v > 0), hint: Array(n * n).fill(false), notes: Array(n * n).fill(0), sel: -1, note: false, tips: o.tips, helps: 0, done: false };
+    $("#title").textContent = `Sudoku ${n}×${n} · ${["Leicht", "Mittel", "Schwer"][o.diff]}`;
+    this.build();
+  },
+  build() {
+    const s = this.s, n = s.n, st = $("#stage");
+    st.innerHTML = "";
+    const wrap = el("div", "sud"), grid = el("div", "sgrid"), pad = el("div", "pad");
+    grid.style.gridTemplateColumns = `repeat(${n},1fr)`;
+    s.cells = [];
+    for (let i = 0; i < n * n; i++) {
+      const r = i / n | 0, c = i % n, d = el("div", "sc");
+      if ((c + 1) % s.bc === 0 && c < n - 1) d.classList.add("br");
+      if ((r + 1) % s.br === 0 && r < n - 1) d.classList.add("bb");
+      d.onpointerdown = () => { s.sel = i; this.draw(); };
+      grid.appendChild(d); s.cells.push(d);
+    }
+    s.keys = [];
+    for (let v = 1; v <= n; v++) { const b = el("button", "", v); b.onclick = () => this.input(v); pad.appendChild(b); s.keys.push(b); }
+    const nb = el("button", "fn", "✏️"); nb.title = "Notizen"; nb.onclick = () => { s.note = !s.note; nb.classList.toggle("on", s.note); toast(s.note ? "Notizen an: kleine Zahlen merken" : "Notizen aus"); };
+    const eb = el("button", "fn", "⌫"); eb.onclick = () => this.input(0);
+    pad.append(nb, eb);
+    s.pad = pad; s.grid = grid;
+    wrap.append(grid, pad); st.appendChild(wrap);
+    if (s.tips) s.tipBtn = tool(`💡 Tipp`, () => this.tip());
+    this.layout(); this.draw();
+  },
+  layout() {
+    const s = this.s; if (!s) return;
+    const st = $("#stage"), W = st.clientWidth, H = st.clientHeight, land = W > H;
+    const cols = land ? 3 : (s.n + 2 <= 8 ? s.n + 2 : Math.ceil((s.n + 2) / 2));
+    const rows = Math.ceil((s.n + 2) / cols);
+    let size, key;
+    if (land) { size = Math.min(H - 8, W * .66); key = Math.min(84, (W - size - 60) / 3 - 10, (H - 20) / rows - 10); }
+    else { key = Math.min(80, (W - 20) / cols - 10); size = Math.min(W - 8, H - rows * (key + 10) - 40); }
+    s.grid.style.width = s.grid.style.height = size + "px";
+    s.grid.style.fontSize = size / s.n * .58 + "px";
+    s.pad.style.gridTemplateColumns = `repeat(${cols},${key}px)`;
+    s.pad.querySelectorAll("button").forEach(b => b.style.fontSize = key * .42 + "px");
+  },
+  draw() {
+    const s = this.s, n = s.n, sel = s.sel, sv = sel >= 0 ? s.val[sel] : 0;
+    const sr = sel / n | 0, sc = sel % n, sb = sel >= 0 ? ((sr / s.br | 0) * 100 + (sc / s.bc | 0)) : -1;
+    const nc = Math.ceil(Math.sqrt(n));
+    for (let i = 0; i < n * n; i++) {
+      const d = s.cells[i], v = s.val[i], r = i / n | 0, c = i % n;
+      const area = sel >= 0 && (r === sr || c === sc || ((r / s.br | 0) * 100 + (c / s.bc | 0)) === sb);
+      d.classList.remove("g", "h", "area", "same", "sel", "bad");
+      if (s.given[i]) d.classList.add(s.hint[i] ? "h" : "g");
+      if (area) d.classList.add("area");
+      if (sv && v === sv) d.classList.add("same");
+      if (i === sel) d.classList.add("sel");
+      if (s.tips && v && v !== s.sol[i]) d.classList.add("bad");
+      if (v) d.textContent = v;
+      else if (s.notes[i]) {
+        let h = `<div class="notes" style="grid-template-columns:repeat(${nc},1fr)">`;
+        for (let k = 1; k <= n; k++) h += `<span>${s.notes[i] & (1 << k) ? k : ""}</span>`;
+        d.innerHTML = h + "</div>";
+      } else d.textContent = "";
+    }
+    s.keys.forEach((b, k) => b.classList.toggle("full", s.val.filter((v, i) => v === k + 1 && (!s.tips || v === s.sol[i])).length >= n));
+  },
+  input(v) {
+    const s = this.s, i = s.sel; if (s.done) return;
+    if (i < 0) { toast("Tippe zuerst auf ein Kästchen"); return; }
+    if (s.given[i]) return;
+    if (v && s.note) { if (!s.val[i]) s.notes[i] ^= 1 << v; this.draw(); return; }
+    s.val[i] = v && s.val[i] !== v ? v : 0; s.notes[i] = 0;
+    if (s.val[i]) { this.clearPeerNotes(i, v); s.cells[i].classList.remove("pop"); void s.cells[i].offsetWidth; s.cells[i].classList.add("pop"); }
+    this.draw(); this.check();
+  },
+  clearPeerNotes(i, v) {
+    const s = this.s, n = s.n, r = i / n | 0, c = i % n;
+    for (let j = 0; j < n * n; j++) {
+      const rj = j / n | 0, cj = j % n;
+      if (rj === r || cj === c || ((rj / s.br | 0) === (r / s.br | 0) && (cj / s.bc | 0) === (c / s.bc | 0))) s.notes[j] &= ~(1 << v);
+    }
+  },
+  tip() {
+    const s = this.s; if (s.done) return;
+    let i = s.sel;
+    if (i < 0 || s.given[i] || s.val[i] === s.sol[i]) {
+      const open = s.val.map((v, k) => k).filter(k => !s.given[k] && s.val[k] !== s.sol[k]);
+      if (!open.length) return;
+      i = open[Math.random() * open.length | 0];
+    }
+    s.val[i] = s.sol[i]; s.given[i] = true; s.hint[i] = true; s.notes[i] = 0; s.sel = i; s.helps++;
+    this.clearPeerNotes(i, s.sol[i]);
+    s.cells[i].classList.remove("pop"); void s.cells[i].offsetWidth; s.cells[i].classList.add("pop");
+    this.draw(); this.check();
+  },
+  check() {
+    const s = this.s;
+    if (s.val.some(v => !v)) return;
+    if (s.val.every((v, i) => v === s.sol[i])) { s.done = true; win(`Du hast das Sudoku gelöst${s.helps ? ` (mit ${s.helps} Tipp${s.helps > 1 ? "s" : ""})` : " – ganz ohne Tipps"}!`, s.helps); }
+    else toast("Fast! Irgendwo stimmt noch etwas nicht 🤔");
+  },
+  key(k) {
+    const s = this.s, n = s.n;
+    if (/^[1-9]$/.test(k) && +k <= n) this.input(+k);
+    else if (k === "Backspace" || k === "Delete" || k === "0") this.input(0);
+    else if (k.startsWith("Arrow")) {
+      if (s.sel < 0) s.sel = 0;
+      else { let r = s.sel / n | 0, c = s.sel % n; if (k === "ArrowUp") r = (r + n - 1) % n; if (k === "ArrowDown") r = (r + 1) % n; if (k === "ArrowLeft") c = (c + n - 1) % n; if (k === "ArrowRight") c = (c + 1) % n; s.sel = r * n + c; }
+      this.draw();
+    }
+  }
+};
+
+/* ================= SCHÜTTELWÖRTER ================= */
+const Schuettel = {
+  ROUND: 6,
+  start(o) {
+    const [a, b] = [[3, 4], [5, 6], [7, 14]][o.len];
+    const pool = shuffle(WORDS.filter(x => x.n >= a && x.n <= b && new Set(x.w).size > 1));
+    this.s = { o, words: pool.slice(0, this.ROUND), idx: 0, helps: 0 };
+    $("#title").textContent = `Schüttelwörter · ${["Kurz", "Mittel", "Lang"][o.len]}`;
+    tool("🔀 Mischen", () => this.mix());
+    tool("💡 Tipp", () => this.tip());
+    this.next();
+  },
+  next() {
+    const s = this.s, w = s.words[s.idx], L = [...w.w];
+    let mix; do mix = shuffle(L.slice()); while (mix.join("") === w.w);
+    s.word = L; s.tiles = mix.map(ch => ({ ch, used: false })); s.slots = L.map(() => null); s.lock = L.map(() => false);
+    s.pic = s.o.pic === 1; s.busy = false;
+    const st = $("#stage"); st.innerHTML = "";
+    const box = el("div", "sch");
+    box.innerHTML = `<div class="dots">${s.words.map((_, k) => `<i class="${k < s.idx ? "ok" : k === s.idx ? "now" : ""}"></i>`).join("")}</div>
+      <div class="picbox"></div><div class="slots"></div><div class="tiles"></div>`;
+    st.appendChild(box);
+    s.box = box; this.layout(); this.draw(true);
+  },
+  layout() {
+    const s = this.s; if (!s || !s.box) return;
+    const W = $("#stage").clientWidth, n = s.word.length, g = n > 9 ? 6 : 10;
+    const t = Math.max(30, Math.min(84, (W - 20 - g * (n - 1)) / n));
+    s.box.style.setProperty("--t", t + "px"); s.box.style.setProperty("--g", g + "px");
+  },
+  draw(fresh) {
+    const s = this.s, pb = s.box.querySelector(".picbox");
+    pb.className = "picbox" + (s.pic ? "" : " q"); pb.textContent = s.pic ? s.words[s.idx].e : "?";
+    pb.onclick = () => { if (!s.pic) toast("Tipp auf 💡 Tipp, dann siehst du das Bild"); };
+    const sl = s.box.querySelector(".slots"); sl.innerHTML = "";
+    s.slots.forEach((ti, p) => {
+      const d = el("div", "slot" + (ti != null ? " f" : "") + (s.lock[p] ? " lock" : ""), ti != null ? s.tiles[ti].ch : "");
+      d.onclick = () => { if (s.busy || ti == null || s.lock[p]) return; s.tiles[ti].used = false; s.slots[p] = null; this.draw(); };
+      sl.appendChild(d);
+    });
+    const tl = s.box.querySelector(".tiles"); tl.innerHTML = "";
+    s.tiles.forEach((t, k) => {
+      const b = el("button", "tile" + (t.used ? " used" : "") + (fresh ? " in" : ""), t.ch);
+      if (fresh) b.style.animationDelay = k * .05 + "s";
+      b.onclick = () => this.put(k);
+      tl.appendChild(b);
+    });
+  },
+  put(k) {
+    const s = this.s; if (s.busy || s.tiles[k].used) return;
+    const p = s.slots.indexOf(null); if (p < 0) return;
+    s.slots[p] = k; s.tiles[k].used = true; this.draw(); this.check();
+  },
+  mix() {
+    const s = this.s; if (s.busy) return;
+    s.slots.forEach((ti, p) => { if (ti != null && !s.lock[p]) { s.tiles[ti].used = false; s.slots[p] = null; } });
+    const free = s.tiles.filter(t => !t.used).map(t => t.ch); shuffle(free);
+    let f = 0; s.tiles.forEach(t => { if (!t.used) t.ch = free[f++]; });
+    this.draw(true);
+  },
+  tip() {
+    const s = this.s; if (s.busy) return;
+    s.helps++;
+    if (!s.pic) { s.pic = true; this.draw(); return; }
+    const p = s.word.findIndex((ch, i) => !s.lock[i] && (s.slots[i] == null || s.tiles[s.slots[i]].ch !== ch));
+    if (p < 0) return;
+    const want = s.word[p];
+    if (s.slots[p] != null) { s.tiles[s.slots[p]].used = false; s.slots[p] = null; }
+    let k = s.tiles.findIndex(t => !t.used && t.ch === want);
+    if (k < 0) { // Buchstabe steckt an falscher Stelle
+      const q = s.slots.findIndex((ti, i) => ti != null && !s.lock[i] && s.tiles[ti].ch === want);
+      k = s.slots[q]; s.slots[q] = null;
+    }
+    s.slots[p] = k; s.tiles[k].used = true; s.lock[p] = true;
+    this.draw(); this.check();
+  },
+  check() {
+    const s = this.s; if (s.slots.includes(null)) return;
+    const sl = s.box.querySelector(".slots");
+    if (s.slots.map(k => s.tiles[k].ch).join("") === s.word.join("")) {
+      s.busy = true; s.pic = true; this.draw(); s.box.querySelector(".slots").classList.add("win");
+      confetti(8);
+      setTimeout(() => {
+        s.idx++;
+        if (s.idx >= s.words.length) win(`Du hast alle ${s.words.length} Wörter entschüttelt!`, s.helps);
+        else this.next();
+      }, 1300);
+    } else {
+      s.busy = true; sl.classList.add("shake");
+      setTimeout(() => { s.slots.forEach((ti, p) => { if (!s.lock[p]) { s.tiles[ti].used = false; s.slots[p] = null; } }); s.busy = false; this.draw(); }, 600);
+    }
+  },
+  key(k) {
+    const s = this.s; if (!s) return;
+    if (k === "Backspace") { for (let p = s.slots.length - 1; p >= 0; p--) if (s.slots[p] != null && !s.lock[p]) { s.tiles[s.slots[p]].used = false; s.slots[p] = null; this.draw(); break; } return; }
+    const u = k.toUpperCase(), i = s.tiles.findIndex(t => !t.used && t.ch === u);
+    if (i >= 0) this.put(i);
+  }
+};
+
+/* ================= BILDER-KREUZWORTRÄTSEL ================= */
+const Kreuz = {
+  gen(count, maxLen, maxW, maxH) {
+    const pool = shuffle(WORDS.filter(x => x.n >= 3 && x.n <= maxLen));
+    const cells = new Map(), K = (r, c) => r + "," + c, placed = [];
+    let box = { r0: 0, r1: 0, c0: 0, c1: 0 };
+    const first = pool.find(x => x.n >= 4 && x.n <= Math.min(8, maxW));
+    const put = (x, r, c, d) => {
+      const L = [...x.w];
+      L.forEach((ch, i) => { const k = K(r + (d ? i : 0), c + (d ? 0 : i)); const o = cells.get(k) || { ch, h: 0, v: 0 }; o[d ? "v" : "h"] = 1; cells.set(k, o); });
+      placed.push({ ...x, r, c, d });
+      box = { r0: Math.min(box.r0, r), c0: Math.min(box.c0, c), r1: Math.max(box.r1, r + (d ? L.length - 1 : 0)), c1: Math.max(box.c1, c + (d ? 0 : L.length - 1)) };
+    };
+    put(first, 0, 0, 0);
+    const fits = (L, r, c, d) => {
+      const dr = d ? 1 : 0, dc = d ? 0 : 1; let cross = 0;
+      if (cells.has(K(r - dr, c - dc)) || cells.has(K(r + dr * L.length, c + dc * L.length))) return -1;
+      for (let i = 0; i < L.length; i++) {
+        const rr = r + dr * i, cc = c + dc * i, o = cells.get(K(rr, cc));
+        if (o) { if (o.ch !== L[i] || o[d ? "v" : "h"]) return -1; cross++; }
+        else if (cells.has(K(rr + dc, cc + dr)) || cells.has(K(rr - dc, cc - dr))) return -1;
+      }
+      const nb = { r0: Math.min(box.r0, r), c0: Math.min(box.c0, c), r1: Math.max(box.r1, r + dr * (L.length - 1)), c1: Math.max(box.c1, c + dc * (L.length - 1)) };
+      if (nb.r1 - nb.r0 + 1 > maxH || nb.c1 - nb.c0 + 1 > maxW) return -1;
+      return cross ? cross * 10 - ((nb.r1 - nb.r0 + 1) * (nb.c1 - nb.c0 + 1)) / 8 + Math.random() : -1;
+    };
+    for (let pass = 0; pass < 2 && placed.length < count; pass++)
+      for (const x of pool) {
+        if (placed.length >= count) break;
+        if (placed.some(p => p.w === x.w)) continue;
+        const L = [...x.w]; let best = null;
+        for (const [k, o] of cells) {
+          const [r, c] = k.split(",").map(Number);
+          L.forEach((ch, i) => {
+            if (ch !== o.ch) return;
+            for (const d of [0, 1]) {
+              if (o[d ? "v" : "h"]) continue;
+              const sr = r - (d ? i : 0), sc = c - (d ? 0 : i), sc2 = fits(L, sr, sc, d);
+              if (sc2 > 0 && (!best || sc2 > best.s)) best = { s: sc2, r: sr, c: sc, d };
+            }
+          });
+        }
+        if (best) put(x, best.r, best.c, best.d);
+      }
+    // normalisieren
+    placed.forEach(p => { p.r -= box.r0; p.c -= box.c0; });
+    return { words: placed, rows: box.r1 - box.r0 + 1, cols: box.c1 - box.c0 + 1 };
+  },
+  start(o) {
+    const [count, maxLen, mw, mh] = [[5, 6, 9, 8], [8, 8, 12, 10], [11, 10, 14, 9]][o.size];
+    let best = null;
+    for (let t = 0; t < 40; t++) {
+      const g = this.gen(count, maxLen, mw, mh);
+      const sc = g.words.length * 100 - g.rows * g.cols * .5;
+      if (!best || sc > best.sc) { best = g; best.sc = sc; }
+      if (g.words.length === count && t > 12) break;
+    }
+    const s = this.s = { ...best, tips: o.tips, helps: 0, done: false, sol: new Map(), ent: new Map(), hint: new Set(), sel: null, dir: 0 };
+    // Lösungsbuchstaben + Nummern
+    s.words.forEach(w => [...w.w].forEach((ch, i) => s.sol.set((w.r + (w.d ? i : 0)) + "," + (w.c + (w.d ? 0 : i)), ch)));
+    const starts = [...new Set(s.words.map(w => w.r * 100 + w.c))].sort((a, b) => a - b);
+    s.words.forEach(w => w.num = starts.indexOf(w.r * 100 + w.c) + 1);
+    s.words.sort((a, b) => a.num - b.num || a.d - b.d);
+    $("#title").textContent = `Bilderrätsel · ${["Klein", "Mittel", "Groß"][o.size]}`;
+    if (s.tips) { tool("💡 Tipp", () => this.tip()); }
+    this.build();
+    this.selWord(s.words.find(w => w.d === 0) || s.words[0]);
+  },
+  cellsOf(w) { return [...w.w].map((_, i) => (w.r + (w.d ? i : 0)) + "," + (w.c + (w.d ? 0 : i))); },
+  wordAt(k, d) { return this.s.words.find(w => w.d === d && this.cellsOf(w).includes(k)); },
+  build() {
+    const s = this.s, st = $("#stage"); st.innerHTML = "";
+    const box = el("div", "kre"), wrap = el("div", "kwrap"), grid = el("div", "kgrid");
+    grid.style.gridTemplateColumns = `repeat(${s.cols},var(--k))`; grid.style.gridTemplateRows = `repeat(${s.rows},var(--k))`;
+    s.cellEl = new Map();
+    const nums = new Map(); s.words.forEach(w => nums.set(w.r + "," + w.c, w.num));
+    for (let r = 0; r < s.rows; r++) for (let c = 0; c < s.cols; c++) {
+      const k = r + "," + c, d = el("div", "kc" + (s.sol.has(k) ? "" : " x"));
+      if (s.sol.has(k)) {
+        d.onpointerdown = () => this.tap(k);
+        if (nums.has(k)) d.appendChild(el("sup", "", nums.get(k)));
+        d.appendChild(el("span", ""));
+        s.cellEl.set(k, d);
+      }
+      grid.appendChild(d);
+    }
+    wrap.appendChild(grid);
+    const clues = el("div", "clues");
+    s.clueEl = new Map();
+    for (const d of [0, 1]) {
+      const sec = el("div", "", `<h3>${d ? "Senkrecht ↓" : "Waagerecht →"}</h3>`), list = el("div", "list");
+      s.words.filter(w => w.d === d).forEach(w => {
+        const b = el("button", "clue", `<span class="nr">${w.num}.</span><span class="em">${w.e}</span><span class="ln">${w.n} Buchst.</span>`);
+        b.onclick = () => this.selWord(w);
+        list.appendChild(b); s.clueEl.set(w, b);
+      });
+      sec.appendChild(list); clues.appendChild(sec);
+    }
+    const bot = el("div", "kbot"), curE = el("div", "cur"), kb = el("div", "kb");
+    ["QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "YXCVBNM⌫"].forEach(row => {
+      const r = el("div");
+      [...row].forEach(ch => { const b = el("button", ch === "⌫" ? "wide" : "", ch); b.onclick = () => this.type(ch === "⌫" ? "Backspace" : ch); r.appendChild(b); });
+      kb.appendChild(r);
+    });
+    bot.append(curE, kb);
+    box.append(wrap, clues, bot); st.appendChild(box);
+    s.grid = grid; s.wrap = wrap; s.cur = curE;
+    this.layout();
+  },
+  layout() {
+    const s = this.s; if (!s || !s.wrap) return;
+    const W = s.wrap.clientWidth, H = s.wrap.clientHeight;
+    const k = Math.floor(Math.min(W / s.cols, H / s.rows, 66));
+    s.grid.style.setProperty("--k", k + "px"); s.grid.style.fontSize = k * .58 + "px";
+  },
+  tap(k) {
+    const s = this.s;
+    if (s.sel === k) { const o = 1 - s.dir; if (this.wordAt(k, o)) s.dir = o; }
+    else { s.sel = k; if (!this.wordAt(k, s.dir)) s.dir = 1 - s.dir; }
+    this.draw();
+  },
+  selWord(w) {
+    const s = this.s, cs = this.cellsOf(w);
+    s.dir = w.d; s.sel = cs.find(k => s.ent.get(k) !== s.sol.get(k) && !s.ent.get(k)) || cs[0];
+    this.draw();
+  },
+  type(ch) {
+    const s = this.s; if (s.done || !s.sel) return;
+    const w = this.wordAt(s.sel, s.dir), cs = w ? this.cellsOf(w) : [s.sel], i = cs.indexOf(s.sel);
+    if (ch === "Backspace") {
+      if (s.ent.get(s.sel) && !s.hint.has(s.sel)) s.ent.delete(s.sel);
+      else if (i > 0) { s.sel = cs[i - 1]; if (!s.hint.has(s.sel)) s.ent.delete(s.sel); }
+      this.draw(); return;
+    }
+    if (!/^[A-ZÄÖÜ]$/.test(ch)) return;
+    if (!s.hint.has(s.sel)) s.ent.set(s.sel, ch);
+    if (i < cs.length - 1) s.sel = cs[i + 1];
+    this.draw(); this.check();
+  },
+  tip() {
+    const s = this.s; if (s.done) return;
+    let k = s.sel;
+    if (!k || s.ent.get(k) === s.sol.get(k)) {
+      const w = s.sel && this.wordAt(s.sel, s.dir);
+      k = (w && this.cellsOf(w).find(x => s.ent.get(x) !== s.sol.get(x))) || [...s.sol.keys()].find(x => s.ent.get(x) !== s.sol.get(x));
+    }
+    if (!k) return;
+    s.ent.set(k, s.sol.get(k)); s.hint.add(k); s.helps++; s.sel = k;
+    this.draw(); this.check();
+  },
+  draw() {
+    const s = this.s, w = s.sel && this.wordAt(s.sel, s.dir), wc = w ? this.cellsOf(w) : [];
+    const solvedCells = new Set();
+    s.words.forEach(x => { const cs = this.cellsOf(x); const ok = cs.every(k => s.ent.get(k) === s.sol.get(k)); s.clueEl.get(x).classList.toggle("done", ok); if (ok) cs.forEach(k => solvedCells.add(k)); });
+    for (const [k, d] of s.cellEl) {
+      const v = s.ent.get(k) || "";
+      d.lastChild.textContent = v;
+      d.className = "kc" + (solvedCells.has(k) ? " solved" : "") + (wc.includes(k) ? " w" : "") + (k === s.sel ? " sel" : "") +
+        (s.hint.has(k) ? " h" : "") + (s.tips && v && v !== s.sol.get(k) ? " bad" : "");
+    }
+    for (const [x, b] of s.clueEl) b.classList.toggle("sel", x === w);
+    if (w) { s.cur.innerHTML = `<span>${w.num} ${w.d ? "↓" : "→"}</span><span class="em">${w.e}</span><span>${w.n} Buchstaben</span>`; s.clueEl.get(w).scrollIntoView({ block: "nearest" }); }
+  },
+  check() {
+    const s = this.s;
+    if ([...s.sol].some(([k]) => !s.ent.get(k))) return;
+    if ([...s.sol].every(([k, ch]) => s.ent.get(k) === ch)) { s.done = true; s.sel = null; this.draw(); win(`Alle ${s.words.length} Bilder erraten!`, s.helps); }
+    else toast("Fast! Ein paar Buchstaben stimmen noch nicht 🤔");
+  },
+  key(k) {
+    if (k === "Backspace") return this.type(k);
+    if (k.startsWith("Arrow")) {
+      const s = this.s; if (!s.sel) return; let [r, c] = s.sel.split(",").map(Number);
+      const dr = k === "ArrowDown" ? 1 : k === "ArrowUp" ? -1 : 0, dc = k === "ArrowRight" ? 1 : k === "ArrowLeft" ? -1 : 0;
+      for (let t = 0; t < 15; t++) { r += dr; c += dc; if (s.sol.has(r + "," + c)) { s.sel = r + "," + c; s.dir = dr ? 1 : 0; if (!this.wordAt(s.sel, s.dir)) s.dir = 1 - s.dir; break; } }
+      return this.draw();
+    }
+    if (k.length === 1) this.type(k.toUpperCase());
+  }
+};
+
+const GAMES = { sudoku: Sudoku, schuettel: Schuettel, kreuz: Kreuz };
+addEventListener("resize", () => { if (game && game.layout) game.layout(); });
+addEventListener("keydown", e => { if (game && $("#play").classList.contains("on") && !$("#win").classList.contains("on") && !$("#setup").classList.contains("on")) game.key(e.key); });
+buildHome();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
