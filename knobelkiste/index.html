@@ -187,7 +187,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 <div id="setup"><div class="box"><h2 id="sTitle"></h2><div id="sOpts"></div>
   <div class="row"><button class="big alt" id="sBack">Zurück</button><button class="big" id="sGo">Los geht's!</button></div></div></div>
 <div id="win"><div class="box"><h2 id="wTitle">Geschafft!</h2><div class="stars" id="wStars"></div><p id="wText"></p>
-  <div class="row"><button class="big alt" id="wHome">🏠 Menü</button><button class="big" id="wAgain">Noch eins!</button></div></div></div>
+  <div class="row"><button class="big alt" id="wHome">🏠 Menü</button><button class="big" id="wAgain">Nächstes Level ➜</button></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -257,7 +257,7 @@ function buildHome() {
     const c = el("button", "wcard");
     c.style.setProperty("--cc", w.cc); c.style.setProperty("--cc2", w.cc2);
     const mini = `<div class="mini" style="grid-template-columns:repeat(3,30px)">${w.mini.flat().map(v => `<i class="${v === "" && id === "kreuz" ? "x" : ""}">${v}</i>`).join("")}</div>`;
-    c.innerHTML = `<div class="ico"><div>${mini}</div></div><b>${w.name}</b><small>${w.sub}</small><span class="done">✔ ${stats[id] || 0} gelöst</span>`;
+    c.innerHTML = `<div class="ico"><div>${mini}</div></div><b>${w.name}</b><small>${w.sub}</small><span class="done">Level ${store.get("lvl-" + id, 1)}</span>`;
     c.onclick = () => openSetup(id);
     box.appendChild(c);
   }
@@ -294,8 +294,16 @@ $("#homeBtn").onclick = goHome; $("#wHome").onclick = goHome;
 $("#newBtn").onclick = () => openSetup(cur);
 $("#wAgain").onclick = () => startGame(cur, curOpts);
 
+const level = () => store.get("lvl-" + cur, 1);
+const lvlTitle = t => `Level ${level()} · ${t}`;
+// Wörter, die lange nicht dran waren, kommen zuerst
+function fresh(list) {
+  const seen = store.get("seen", []), ss = new Set(seen);
+  return shuffle(list.filter(x => !ss.has(x.w))).concat(seen.map(w => list.find(x => x.w === w)).filter(Boolean));
+}
+function markSeen(words) { const seen = store.get("seen", []).filter(w => !words.includes(w)).concat(words); store.set("seen", seen.slice(-140)); }
 function win(text, helps) {
-  stats[cur] = (stats[cur] || 0) + 1; store.set("stats", stats);
+  stats[cur] = (stats[cur] || 0) + 1; store.set("stats", stats); store.set("lvl-" + cur, level() + 1);
   const n = helps === 0 ? 3 : helps <= 2 ? 2 : 1;
   $("#wTitle").textContent = ["Super!", "Toll gemacht!", "Geschafft!", "Klasse!", "Spitze!"][Math.random() * 5 | 0];
   $("#wStars").innerHTML = [0, 1, 2].map(i => `<i style="animation-delay:${.2 + i * .2}s">${i < n ? "⭐" : "☆"}</i>`).join("");
@@ -345,7 +353,7 @@ const Sudoku = {
       if (this.count(puz.slice(), n, br, bc, 2) !== 1) puz[i] = t; else removed++;
     }
     this.s = { n, br, bc, sol, val: puz, given: puz.map(v => v > 0), hint: Array(n * n).fill(false), notes: Array(n * n).fill(0), sel: -1, note: false, tips: o.tips, helps: 0, done: false };
-    $("#title").textContent = `Sudoku ${n}×${n} · ${["Leicht", "Mittel", "Schwer"][o.diff]}`;
+    $("#title").textContent = lvlTitle(`Sudoku ${n}×${n} · ${["Leicht", "Mittel", "Schwer"][o.diff]}`);
     this.build();
   },
   build() {
@@ -458,9 +466,11 @@ const Schuettel = {
   ROUND: 6,
   start(o) {
     const [a, b] = [[3, 4], [5, 6], [7, 14]][o.len];
-    const pool = shuffle(WORDS.filter(x => x.n >= a && x.n <= b && new Set(x.w).size > 1));
+    const pool = fresh(WORDS.filter(x => x.n >= a && x.n <= b && new Set(x.w).size > 1));
     this.s = { o, words: pool.slice(0, this.ROUND), idx: 0, helps: 0 };
-    $("#title").textContent = `Schüttelwörter · ${["Kurz", "Mittel", "Lang"][o.len]}`;
+    markSeen(this.s.words.map(x => x.w));
+    $("#title").textContent = lvlTitle(`Schüttelwörter · ${["Kurz", "Mittel", "Lang"][o.len]}`);
+    tool("↩️ Zurück", () => this.undo());
     tool("🔀 Mischen", () => this.mix());
     tool("💡 Tipp", () => this.tip());
     this.next();
@@ -468,7 +478,7 @@ const Schuettel = {
   next() {
     const s = this.s, w = s.words[s.idx], L = [...w.w];
     let mix; do mix = shuffle(L.slice()); while (mix.join("") === w.w);
-    s.word = L; s.tiles = mix.map(ch => ({ ch, used: false })); s.slots = L.map(() => null); s.lock = L.map(() => false);
+    s.word = L; s.tiles = mix.map(ch => ({ ch, used: false })); s.slots = L.map(() => null); s.lock = L.map(() => false); s.order = [];
     s.pic = s.o.pic === 1; s.busy = false;
     const st = $("#stage"); st.innerHTML = "";
     const box = el("div", "sch");
@@ -504,7 +514,14 @@ const Schuettel = {
   put(k) {
     const s = this.s; if (s.busy || s.tiles[k].used) return;
     const p = s.slots.indexOf(null); if (p < 0) return;
-    s.slots[p] = k; s.tiles[k].used = true; this.draw(); this.check();
+    s.slots[p] = k; s.tiles[k].used = true; s.order.push(p); this.draw(); this.check();
+  },
+  undo() {
+    const s = this.s; if (s.busy) return;
+    while (s.order.length) {
+      const p = s.order.pop();
+      if (s.slots[p] != null && !s.lock[p]) { s.tiles[s.slots[p]].used = false; s.slots[p] = null; this.draw(); return; }
+    }
   },
   mix() {
     const s = this.s; if (s.busy) return;
@@ -547,7 +564,7 @@ const Schuettel = {
   },
   key(k) {
     const s = this.s; if (!s) return;
-    if (k === "Backspace") { for (let p = s.slots.length - 1; p >= 0; p--) if (s.slots[p] != null && !s.lock[p]) { s.tiles[s.slots[p]].used = false; s.slots[p] = null; this.draw(); break; } return; }
+    if (k === "Backspace") return this.undo();
     const u = k.toUpperCase(), i = s.tiles.findIndex(t => !t.used && t.ch === u);
     if (i >= 0) this.put(i);
   }
@@ -556,7 +573,7 @@ const Schuettel = {
 /* ================= BILDER-KREUZWORTRÄTSEL ================= */
 const Kreuz = {
   gen(count, maxLen, maxW, maxH) {
-    const pool = shuffle(WORDS.filter(x => x.n >= 3 && x.n <= maxLen));
+    const pool = fresh(WORDS.filter(x => x.n >= 3 && x.n <= maxLen));
     const cells = new Map(), K = (r, c) => r + "," + c, placed = [];
     let box = { r0: 0, r1: 0, c0: 0, c1: 0 };
     const first = pool.find(x => x.n >= 4 && x.n <= Math.min(8, maxW));
@@ -616,7 +633,8 @@ const Kreuz = {
     const starts = [...new Set(s.words.map(w => w.r * 100 + w.c))].sort((a, b) => a - b);
     s.words.forEach(w => w.num = starts.indexOf(w.r * 100 + w.c) + 1);
     s.words.sort((a, b) => a.num - b.num || a.d - b.d);
-    $("#title").textContent = `Bilderrätsel · ${["Klein", "Mittel", "Groß"][o.size]}`;
+    $("#title").textContent = lvlTitle(`Bilderrätsel · ${["Klein", "Mittel", "Groß"][o.size]}`);
+    markSeen(s.words.map(x => x.w));
     if (s.tips) { tool("💡 Tipp", () => this.tip()); }
     this.build();
     this.selWord(s.words.find(w => w.d === 0) || s.words[0]);

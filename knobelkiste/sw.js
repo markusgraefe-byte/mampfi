@@ -1,5 +1,5 @@
 // Keeps Knobelkiste playable offline: everything is cached on first start.
-const CACHE = "knobelkiste-v1";
+const CACHE = "knobelkiste-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
